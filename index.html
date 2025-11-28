@@ -1,0 +1,498 @@
+import React, { useState } from 'react';
+import { X, FileText, Paperclip, Stamp, ArrowLeft, Fingerprint, Lock, AlertTriangle } from 'lucide-react';
+
+// Данные профилей на основе анализа чата
+const PROFILES = [
+  {
+    id: 'sova',
+    username: '@SovaNNa3',
+    name: 'Sova',
+    image: 'https://i.imgur.com/JzvJtT4.jpeg',
+    diagnosis: 'Синдром Агрессивной Любви',
+    riskLevel: 'КРИТИЧЕСКИЙ',
+    traits: ['Капслок-зависимость', 'Вербальный садизм', 'Неконтролируемая нежность'],
+    analysis: `Пациент демонстрирует классическое биполярное поведение в коммуникации.
+    
+    Субъект чередует прямые угрозы физической расправы («ВСЕКУ», «ЯЙЦА ВЫРВУ») с глубокой привязанностью («Коть», «Рыба моя»). Считает себя альфа-хищником чата. Реакция на раздражители мгновенная, часто нецензурная. 
+    
+    Особые приметы: Ненавидит лысых.`,
+    recommendation: 'Изолировать от острых предметов. Выдавать успокоительное в виде комплиментов.',
+    quote: '"Я ТЕБЕ ЯЙЦА ВЫРВУ... люблю тебя, сука."'
+  },
+  {
+    id: 'katoffalk',
+    username: '@KatOFFalk',
+    name: 'KatOFFalk',
+    image: 'https://i.imgur.com/LaQWswb.jpeg',
+    diagnosis: 'Пищевой Гедонизм / Синдром Коллекционера Мужей',
+    riskLevel: 'ВЫСОКИЙ',
+    traits: ['Гастрономическая фиксация', 'Полиамория', 'Пассивная агрессия'],
+    analysis: `Субъект воспринимает реальность через призму еды (скумбрия, пиво). Находится в постоянном поиске идеального партнера, называя «мужем» каждого второго встречного, но быстро разочаровывается. 
+    
+    Любит манипулировать чувством вины окружающих. Часто симулирует болезни ради внимания и отдыха.`,
+    recommendation: 'Кормить по расписанию. Не знакомить с новыми мужчинами во избежание заключения брака.',
+    quote: '"Хочу домой и жрать. А ты кто такой? Муж? Ну заходи."'
+  },
+  {
+    id: 'anima',
+    username: '@Anima_inferni',
+    name: 'Anima',
+    image: 'https://i.imgur.com/p7KiOvx.jpeg',
+    diagnosis: 'Хроническая Депривация Сна',
+    riskLevel: 'СРЕДНИЙ',
+    traits: ['Трудоголизм', 'Скрытая доминация', 'Кофейная зависимость'],
+    analysis: `Пациент отрицает потребность во сне (сбит циркадный ритм). Маскирует усталость за маской «милой девочки», но периодически прорывается пассивная агрессия («мразинушки»). 
+    
+    Склонна к самотравмированию (ломает пальцы о воздух). Владеет техникой «мягкой силы» в управлении коллективом.`,
+    recommendation: 'Принудительный сон 12 часов. Запрет на вязание и работу после 00:00.',
+    quote: '"Я поспала 2 часа, я бодра... (падает в обморок)."'
+  },
+  {
+    id: 'angel',
+    username: '@Angel_and_I',
+    name: 'Angel',
+    image: 'https://i.imgur.com/eJkRnkv.jpeg',
+    diagnosis: 'Вуайеризм-Провокатор',
+    riskLevel: 'НИЗКИЙ',
+    traits: ['Троллинг', 'Наблюдательность', 'Любовь к дракам'],
+    analysis: `Занимает позицию наблюдателя, вмешиваясь только чтобы подлить масла в огонь. Обожает чужие конфликты («Я за попкорном»).
+    
+    Часто использует сексуальные подтексты для провокации, но реальных действий избегает. Типичный трикстер группы.`,
+    recommendation: 'Не кормить (в смысле не реагировать на провокации).',
+    quote: '"Ебани его, зая! Я посмотрю."'
+  },
+  {
+    id: 'keksyha',
+    username: '@Keksyha',
+    name: 'Keksyha',
+    image: 'https://i.imgur.com/DtytIch.jpeg',
+    diagnosis: 'Тактильный Голод',
+    riskLevel: 'УМЕРЕННЫЙ',
+    traits: ['Навязчивые объятия', 'Требование внимания', 'Инфантилизм'],
+    analysis: `Патологическая потребность в физическом контакте (виртуальном). 90% лексикона состоит из слов «обнять», «прижать», «поцеловать».
+    
+    При отказе в тактильности проявляет агрессию («Ударить», «Сука»). Легко обижается, но быстро отходит при виде сладкого.`,
+    recommendation: 'Выдать плюшевого медведя в рост человека.',
+    quote: '"ОБНЯТЬ! БЫСТРО! Или прокляну."'
+  },
+  {
+    id: 'dimka',
+    username: 'Dimkagudimka',
+    name: 'Dimka',
+    image: 'https://i.imgur.com/IlUKj5A.jpeg',
+    diagnosis: 'Музыкальная Ипохондрия',
+    riskLevel: 'ВЫСОКИЙ',
+    traits: ['Депрессивные эпизоды', 'Фармакологическая зависимость', 'DJ-синдром'],
+    analysis: `Пациент уверен, что умирает примерно 5 раз в день. Знает названия всех таблеток наизусть.
+    
+    Коммуницирует посредством ссылок на грустные треки в Яндекс.Музыке. Использует болезнь как способ социализации.`,
+    recommendation: 'Плацебо 3 раза в день. Запрет на грустную музыку.',
+    quote: '"Я не спал неделю. Найди песню про смерть."'
+  },
+  {
+    id: 'mangonah',
+    username: '@Mangonah',
+    name: 'Margarita',
+    image: 'https://i.imgur.com/GdQYpir.jpeg',
+    diagnosis: 'Синдром Туретта (сексуализированный)',
+    riskLevel: 'ВЫСОКИЙ',
+    traits: ['Гиперсексуальность', 'Громкий смех', 'Отсутствие фильтров'],
+    analysis: `Субъект не способен построить предложение без мата или сексуального подтекста. 
+    
+    Воспринимает любую ситуацию как повод для оргии. Энергия бьет ключом (часто по голове другим). Называет себя «киборгом-убийцей» на каблуках.`,
+    recommendation: 'Холодный душ каждые 30 минут.',
+    quote: '"Я гусь, в рот *б*сь! Кто следующий?"'
+  },
+  {
+    id: 'soul',
+    username: '@l_veter_na_vkus',
+    name: 'SouL',
+    image: 'https://i.imgur.com/gzPquhs.jpeg',
+    diagnosis: 'Токсичный Нарциссизм',
+    riskLevel: 'КРИТИЧЕСКИЙ',
+    traits: ['Оскорбления', 'Сексизм', 'Провокация конфликтов'],
+    analysis: `Главный антагонист группы. Получает удовольствие от унижения других (особенно @SovaNNa3). 
+    
+    Использует грубые сексуальные метафоры («отсосать», «шлюха») как защитный механизм. Глубоко внутри, вероятно, боится близости, поэтому отталкивает всех агрессией.`,
+    recommendation: 'Принудительная изоляция в одиночной камере без интернета.',
+    quote: '"Молчи, женщина, твое место..." (далее нецензурно).'
+  },
+    {
+    id: 'dinogost',
+    username: '@dinogost',
+    name: 'Дарья',
+    image: 'https://i.imgur.com/ubh5RGr.jpeg',
+    diagnosis: 'Комплекс "Бой-Баба"',
+    riskLevel: 'СРЕДНИЙ',
+    traits: ['Прямолинейность', 'Жесткость', 'Высокая самооценка'],
+    analysis: `Позиционирует себя как "Машина", "Шкаф", "Киборг". Утверждает, что физически превосходит большинство мужчин в чате. Любит доминировать в разговоре.`,
+    recommendation: 'Направить энергию в спортзал.',
+    quote: '"Я машина нах*й. Встану на каблуки - вам всем п**да."'
+  },
+  {
+    id: 'ot_besa',
+    username: '@ot_besa',
+    name: 'Bes',
+    image: 'https://i.imgur.com/D7H4goM.jpeg',
+    diagnosis: 'Синдром Шутника',
+    riskLevel: 'НИЗКИЙ',
+    traits: ['Пошлость', 'Легкомыслие', 'Любитель еды'],
+    analysis: `Постоянно шутит на грани фола ("покажи очко"). Использует юмор как щит. В свободное время ест или спит. Безобиден, но назойлив.`,
+    recommendation: 'Курсы этикета.',
+    quote: '"А очко покажешь? Я просто спросил."'
+  },
+  {
+      id: 'lisovskaya',
+      username: '@lisovskaya_nastya_pm',
+      name: 'Your Master',
+      image: 'https://i.imgur.com/IQNjeuL.jpeg',
+      diagnosis: 'Мнимая Госпожа',
+      riskLevel: 'СРЕДНИЙ',
+      traits: ['Доминирование', 'Капризность', 'Театральность'],
+      analysis: `Никнейм говорит сам за себя. Пытается строить из себя "Мастера", но постоянно жалуется на болезни и требует заботы. Мечтает о подчинении, но по факту просто хочет, чтобы ее пожалели.`,
+      recommendation: 'Теплый плед и чай.',
+      quote: '"Я твоя Госпожа... ой, у меня сопельки, пожалейте."'
+  },
+   {
+      id: 'prince',
+      username: '@RI0017',
+      name: 'Пурпурный Принц',
+      image: 'https://i.imgur.com/BgTjL1u.jpeg',
+      diagnosis: 'Патологическое Миролюбие',
+      riskLevel: 'ОТСУТСТВУЕТ',
+      traits: ['Вежливость', 'Забота', 'Сглаживание углов'],
+      analysis: `Единственный адекватный элемент в системе. Пытается всех помирить ("не ругайтесь", "обнять"). Вероятно, страдает от синдрома спасателя.`,
+      recommendation: 'Медаль за терпение.',
+      quote: '"Ребята, давайте жить дружно (пока вы друг друга не убили)."'
+  },
+  {
+      id: 'grisha',
+      username: '@grishapupckinn',
+      name: 'Grisha',
+      image: 'https://i.imgur.com/MioaBvq.jpeg',
+      diagnosis: 'Синдром Дезориентации',
+      riskLevel: 'НИЗКИЙ',
+      traits: ['Непонимание', 'Вопросительные знаки', 'Слоупок'],
+      analysis: `Субъект постоянно находится в состоянии легкого недоумения. Заходит в чат в середине драмы и спрашивает "А что случилось?". Отвечает невпопад.`,
+      recommendation: 'Выдать GPS-навигатор по чату.',
+      quote: '"А? Что? Куда? Я не понял."'
+  },
+  {
+      id: 'oksana',
+      username: '𝓞𝓴𝓼𝓪𝓷𝓪',
+      name: 'Oksana',
+      image: 'https://i.imgur.com/ckzy63J.jpeg',
+      diagnosis: 'Истерический Смех',
+      riskLevel: 'СРЕДНИЙ',
+      traits: ['Эмодзи-зависимость', 'Позитив', 'Громкость'],
+      analysis: `Реагирует смехом на любой раздражитель, даже на новости о переломах. Называет всех "мразинушками", считая это высшей формой комплимента.`,
+      recommendation: 'Седативные средства.',
+      quote: '"АХАХАХАХА МОЯ МРАЗИНУШКА 🤣🤣🤣"'
+  },
+  {
+      id: 'kathrin',
+      username: 'Kathrin',
+      name: 'Kathrin',
+      image: 'https://i.imgur.com/CDhxzVh.jpeg',
+      diagnosis: 'Гиперопека',
+      riskLevel: 'НИЗКИЙ',
+      traits: ['Забота', 'Контроль', 'Материнский инстинкт'],
+      analysis: `Следит за тем, чтобы все поели и надели шапки. Переживает за здоровье каждого психопата в этом чате. Голос разума, который никто не слушает.`,
+      recommendation: 'Отпуск от этих идиотов.',
+      quote: '"Ты покушал? Таблетки выпил? Смотри мне."'
+  }
+];
+
+export default function PsychDossier() {
+  const [selectedProfile, setSelectedProfile] = useState(null);
+  const [showPaywall, setShowPaywall] = useState(false);
+
+  const handleProfileClick = (profile) => {
+    setSelectedProfile(profile);
+  };
+
+  const handlePabloClick = () => {
+    setShowPaywall(true);
+  };
+
+  const closeDossier = () => {
+    setSelectedProfile(null);
+    setShowPaywall(false);
+  };
+
+  return (
+    <div className="min-h-screen bg-stone-900 flex items-center justify-center p-4 md:p-8 overflow-hidden relative font-sans"
+         style={{
+           backgroundImage: `url("https://www.transparenttextures.com/patterns/wood-pattern.png")`,
+           backgroundColor: '#2c241b'
+         }}>
+      
+      {/* Background Elements on the Desk */}
+      <div className="absolute top-10 left-10 transform -rotate-6 opacity-80 pointer-events-none hidden md:block">
+        <div className="w-48 h-64 bg-white shadow-2xl p-4 transform rotate-3">
+            <h2 className="font-mono text-xl font-bold text-red-800 border-b-2 border-red-800 mb-2 text-center">CONFIDENTIAL</h2>
+            <p className="font-mono text-xs text-gray-600">SUBJECT: CHAT "NEXT"</p>
+            <p className="font-mono text-xs text-gray-600 mt-2">STATUS: UNSTABLE</p>
+            <p className="font-mono text-xs text-gray-600 mt-2">RISK: EXTREME</p>
+            <div className="mt-8 border-2 border-red-700 text-red-700 font-bold text-2xl text-center p-2 transform -rotate-12 opacity-60">
+                TOP SECRET
+            </div>
+        </div>
+      </div>
+      
+      <div className="absolute bottom-10 right-20 transform rotate-12 opacity-90 pointer-events-none hidden md:block">
+         <div className="w-32 h-32 rounded-full bg-black/20 backdrop-blur-sm border-4 border-gray-600 flex items-center justify-center">
+            <span className="text-gray-400 font-mono text-xs text-center">ASHTRAY<br/>(FULL)</span>
+         </div>
+      </div>
+
+      {/* MAIN FOLDER CONTAINER */}
+      <div className={`relative w-full max-w-6xl transition-all duration-700 ease-in-out ${selectedProfile || showPaywall ? 'translate-x-[-100vw] opacity-0 absolute' : 'translate-x-0 opacity-100'}`}>
+        
+        {/* Folder Tab */}
+        <div className="absolute -top-8 left-0 w-48 h-10 bg-yellow-600 rounded-t-lg shadow-md z-0 flex items-center justify-center">
+            <span className="font-mono text-sm font-bold text-yellow-950 tracking-widest">CASE #28-11-25</span>
+        </div>
+
+        {/* Folder Body */}
+        <div className="bg-[#d4b483] w-full min-h-[80vh] rounded-r-xl rounded-bl-xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] relative p-4 md:p-8 border-t-4 border-l-2 border-yellow-200/30">
+            
+            {/* Inner Paper Background */}
+            <div className="bg-[#fdfbf7] w-full h-full rounded shadow-inner p-6 md:p-10 relative overflow-hidden">
+                <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none" 
+                     style={{backgroundImage: 'radial-gradient(#000 1px, transparent 1px)', backgroundSize: '20px 20px'}}></div>
+
+                <h1 className="text-3xl md:text-5xl font-serif font-bold text-gray-800 mb-2 text-center tracking-tighter">
+                    ПСИХОЛОГИЧЕСКИЙ ПОРТРЕТ
+                </h1>
+                <p className="text-center font-mono text-red-600 mb-10 uppercase tracking-widest text-sm border-b border-red-200 pb-4 inline-block w-full">
+                    Группа: "Одинокие Сердца" // Доступ только для персонала
+                </p>
+
+                {/* Grid of Polaroids */}
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8">
+                    
+                    {/* Regular Profiles */}
+                    {PROFILES.map((profile, index) => (
+                        <div 
+                            key={profile.id}
+                            onClick={() => handleProfileClick(profile)}
+                            className="cursor-pointer group relative transition-all duration-300 hover:z-10 hover:scale-105"
+                            style={{ transform: `rotate(${Math.random() * 6 - 3}deg)` }}
+                        >
+                            {/* Polaroid Frame */}
+                            <div className="bg-white p-3 pb-10 shadow-lg transition-shadow group-hover:shadow-2xl">
+                                <div className="aspect-square overflow-hidden bg-gray-200 mb-2 filter sepia-[0.3] contrast-110 group-hover:sepia-0 transition-all">
+                                    <img src={profile.image} alt={profile.name} className="w-full h-full object-cover" />
+                                </div>
+                                <div className="font-mono text-center text-sm text-gray-700 truncate">
+                                    {profile.username}
+                                </div>
+                                <div className="font-handwriting text-center text-xs text-gray-500 mt-1">
+                                    {profile.name}
+                                </div>
+                            </div>
+                            
+                            {/* Paperclip */}
+                            <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 text-gray-400">
+                                <Paperclip size={24} />
+                            </div>
+
+                            {/* Stamp overlay on hover */}
+                            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+                                <div className="border-4 border-red-600 text-red-600 font-bold text-lg px-2 py-1 transform -rotate-12 bg-white/80 backdrop-blur-sm">
+                                    EXAMINE
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+
+                    {/* PABLO FOLDER - SPECIAL ITEM */}
+                    <div 
+                        onClick={handlePabloClick}
+                        className="cursor-pointer group relative transition-all duration-300 hover:z-10 hover:scale-105 col-span-1"
+                        style={{ transform: 'rotate(2deg)' }}
+                    >
+                        <div className="bg-red-800 w-full h-full min-h-[250px] rounded shadow-2xl p-4 relative border-t-2 border-red-600 flex flex-col items-center justify-center">
+                            <div className="absolute top-0 right-0 bg-black text-white text-xs px-2 py-1 font-mono">CLASSIFIED</div>
+                             <div className="text-6xl text-red-950 opacity-50 mb-2">
+                                <Lock size={64} />
+                             </div>
+                             <h3 className="text-white font-black text-2xl uppercase tracking-widest border-2 border-white p-2 text-center mb-2">
+                                 PABLO
+                             </h3>
+                             <p className="text-red-200 text-xs font-mono text-center">ДОСЬЕ АДМИНИСТРАТОРА</p>
+                             
+                             {/* Tape */}
+                             <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 w-32 h-8 bg-yellow-100/30 rotate-2 backdrop-blur-sm shadow-sm"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+      </div>
+
+      {/* INDIVIDUAL DOSSIER VIEW (Modal/Overlay style) */}
+      {selectedProfile && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8 perspective-1000">
+            
+            {/* Backdrop */}
+            <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={closeDossier}></div>
+
+            {/* The Dossier Paper */}
+            <div className="bg-[#f4f1ea] w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded shadow-2xl relative transform rotate-1 animate-slideUp">
+                
+                {/* Paper Texture & Watermark */}
+                <div className="absolute inset-0 pointer-events-none opacity-5 bg-[url('https://www.transparenttextures.com/patterns/paper.png')]"></div>
+                <div className="absolute top-10 right-10 opacity-10">
+                    <Fingerprint size={120} />
+                </div>
+
+                {/* Header Actions */}
+                <button 
+                    onClick={closeDossier}
+                    className="absolute top-4 right-4 text-gray-500 hover:text-red-600 transition-colors z-20"
+                >
+                    <X size={32} />
+                </button>
+
+                <div className="p-8 md:p-12 relative">
+                    
+                    {/* Header */}
+                    <div className="flex flex-col md:flex-row justify-between items-start border-b-2 border-gray-800 pb-6 mb-8">
+                        <div className="flex items-center gap-6">
+                            <div className="w-32 h-32 bg-gray-200 border-4 border-white shadow-lg transform -rotate-3">
+                                <img src={selectedProfile.image} alt={selectedProfile.name} className="w-full h-full object-cover filter grayscale contrast-125" />
+                            </div>
+                            <div>
+                                <h2 className="text-3xl font-serif font-bold text-gray-900">{selectedProfile.name}</h2>
+                                <p className="font-mono text-gray-600">{selectedProfile.username}</p>
+                                <div className="mt-2 inline-block bg-black text-white px-2 py-0.5 text-xs font-mono">ID: {selectedProfile.id.toUpperCase()}_2811</div>
+                            </div>
+                        </div>
+                        
+                        <div className="mt-4 md:mt-0 text-right">
+                            <div className="border-4 border-red-700 text-red-700 px-4 py-2 font-bold text-xl uppercase tracking-widest transform rotate-3 inline-block opacity-80">
+                                {selectedProfile.riskLevel} RISK
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Content Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        
+                        {/* Left Column: Stats */}
+                        <div className="md:col-span-1 space-y-6 border-r border-gray-300 pr-6 border-dashed">
+                            <div>
+                                <h4 className="font-bold text-gray-800 uppercase text-xs tracking-wider mb-2 flex items-center gap-2">
+                                    <Stamp size={14} /> Диагноз
+                                </h4>
+                                <p className="font-serif text-lg text-red-800 italic leading-tight">
+                                    {selectedProfile.diagnosis}
+                                </p>
+                            </div>
+
+                            <div>
+                                <h4 className="font-bold text-gray-800 uppercase text-xs tracking-wider mb-2">Симптоматика</h4>
+                                <ul className="list-disc list-inside font-mono text-sm text-gray-700 space-y-1">
+                                    {selectedProfile.traits.map((trait, i) => (
+                                        <li key={i}>{trait}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </div>
+
+                        {/* Right Column: Analysis */}
+                        <div className="md:col-span-2 space-y-6">
+                            <div>
+                                <h4 className="font-bold text-gray-800 uppercase text-xs tracking-wider mb-3 border-b border-gray-200 pb-1">
+                                    Психологический Анализ
+                                </h4>
+                                <p className="font-serif text-gray-800 leading-relaxed whitespace-pre-line">
+                                    {selectedProfile.analysis}
+                                </p>
+                            </div>
+
+                            <div className="bg-yellow-50 p-4 border-l-4 border-yellow-500 relative">
+                                <h4 className="font-bold text-yellow-800 uppercase text-xs tracking-wider mb-1">
+                                    Прямая речь (Улика)
+                                </h4>
+                                <p className="font-mono text-sm text-gray-700 italic">
+                                    {selectedProfile.quote}
+                                </p>
+                            </div>
+
+                            <div>
+                                <h4 className="font-bold text-gray-800 uppercase text-xs tracking-wider mb-2 text-red-600">
+                                    Рекомендации по лечению
+                                </h4>
+                                <p className="font-mono text-sm text-gray-600 bg-gray-100 p-3 rounded">
+                                    {selectedProfile.recommendation}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Footer Stamp */}
+                    <div className="mt-12 flex justify-end">
+                         <div className="w-24 h-24 border-4 border-blue-800 rounded-full flex items-center justify-center opacity-40 transform -rotate-12">
+                            <span className="text-blue-800 font-bold text-xs text-center">NEXT<br/>CLINIC<br/>APPROVED</span>
+                         </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+      )}
+
+      {/* PAYWALL MODAL FOR PABLO */}
+      {showPaywall && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-md bg-black/60">
+            <div className="bg-stone-900 border-2 border-red-600 p-8 rounded-lg max-w-md w-full text-center shadow-[0_0_50px_rgba(220,38,38,0.5)] relative animate-bounce-in">
+                <button onClick={closeDossier} className="absolute top-2 right-2 text-stone-500 hover:text-white">
+                    <X size={24} />
+                </button>
+                
+                <div className="flex justify-center mb-4 text-red-600">
+                    <AlertTriangle size={64} />
+                </div>
+                
+                <h2 className="text-3xl font-black text-white mb-2 tracking-tighter uppercase">Доступ запрещен</h2>
+                <p className="text-red-500 font-mono text-sm mb-6">Уровень допуска: S-CLASS</p>
+                
+                <div className="bg-black p-4 rounded border border-stone-700 mb-6">
+                    <p className="text-stone-300 font-serif italic">
+                        "Это досье содержит информацию, способную разрушить психику неподготовленного человека."
+                    </p>
+                </div>
+
+                <div className="space-y-3">
+                    <p className="text-white font-bold text-lg">Цена открытия:</p>
+                    <div className="text-4xl font-black text-yellow-500 mb-4 drop-shadow-lg">
+                        100 ИРИСОК
+                    </div>
+                    <button className="w-full bg-red-700 hover:bg-red-800 text-white font-bold py-3 px-4 rounded uppercase tracking-widest transition-colors shadow-lg">
+                        Оплатить ирисками
+                    </button>
+                    <p className="text-xs text-stone-600 mt-2">* Комиссия чата не включена</p>
+                </div>
+            </div>
+        </div>
+      )}
+
+      <style>{`
+        @keyframes slideUp {
+            from { transform: translateY(50px) rotate(0deg); opacity: 0; }
+            to { transform: translateY(0) rotate(1deg); opacity: 1; }
+        }
+        .animate-slideUp {
+            animation: slideUp 0.4s ease-out forwards;
+        }
+        .font-handwriting {
+            font-family: 'Courier New', Courier, monospace; /* Fallback, ideally use a handwriting font */
+        }
+      `}</style>
+    </div>
+  );
+}
